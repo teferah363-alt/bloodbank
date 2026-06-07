@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ethiopia Blood Bank - Save Lives</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#fef2f2;min-height:100vh;color:#374151}
+.login-page{display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px;background:linear-gradient(135deg,#dc2626,#991b1b)}
+.login-card{background:white;padding:40px;border-radius:20px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,0.3);text-align:center}
+.login-card .logo{font-size:3.5em;color:#dc2626;margin-bottom:15px}
+.login-card h2{color:#1f2937;margin-bottom:8px}
+.login-card .tagline{color:#dc2626;font-weight:600;margin-bottom:25px}
+.login-card input{width:100%;padding:14px;margin-bottom:15px;border:2px solid #e5e7eb;border-radius:10px;font-size:1em}
+.login-card input:focus{outline:none;border-color:#dc2626}
+.login-card button{width:100%;padding:14px;background:linear-gradient(135deg,#dc2626,#991b1b);color:white;border:none;border-radius:10px;font-size:1.1em;font-weight:700;cursor:pointer;transition:0.3s}
+.login-card button:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(220,38,38,0.3)}
+.login-card .error{background:#fee2e2;color:#991b1b;padding:12px;border-radius:8px;margin-bottom:15px;display:none;font-size:0.9em}
+.login-card .hint{background:#fef2f2;color:#991b1b;padding:15px;border-radius:10px;margin-top:20px;font-size:0.85em}
+.app{display:none}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:260px;background:#1f2937;color:white;padding:20px 0;z-index:200;transition:transform 0.3s ease;overflow-y:auto}
+.sidebar-header{padding:0 20px 20px;border-bottom:1px solid #374151;margin-bottom:15px;text-align:center}
+.sidebar-header .logo-icon{width:50px;height:50px;background:linear-gradient(135deg,#dc2626,#991b1b);border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:1.5em}
+.sidebar-header h3{font-size:1.1em}
+.sidebar-header p{font-size:0.8em;color:#9ca3af;margin-top:5px}
+.nav-item{padding:14px 20px;cursor:pointer;color:#9ca3af;transition:0.2s;display:flex;align-items:center;gap:12px;font-size:0.95em;border-left:3px solid transparent}
+.nav-item:hover,.nav-item.active{background:#374151;color:white;border-left-color:#dc2626}
+.nav-item i{width:24px;text-align:center}
+.logout{position:absolute;bottom:20px;left:20px;right:20px;padding:12px;background:rgba(220,38,38,0.2);border:1px solid rgba(220,38,38,0.3);color:#fecaca;border-radius:8px;cursor:pointer;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;transition:0.3s}
+.logout:hover{background:rgba(220,38,38,0.3)}
+.menu-toggle{display:none;position:fixed;top:15px;left:15px;z-index:300;background:#dc2626;color:white;border:none;width:44px;height:44px;border-radius:10px;cursor:pointer;font-size:1.2em;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,0.2)}
+.menu-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:150}
+.menu-overlay.show{display:block}
+.main-content{margin-left:260px;padding:25px;min-height:100vh}
+.page-header{margin-bottom:25px}
+.page-header h1{color:#1f2937;font-size:1.8em}
+.page-header p{color:#6b7280}
+.card{background:white;padding:20px;border-radius:16px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+.card h2{font-size:1.2em;color:#1f2937;margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.card h2 i{color:#dc2626}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-bottom:25px}
+.stat-card{background:white;padding:25px;border-radius:16px;display:flex;align-items:center;gap:15px;box-shadow:0 1px 3px rgba(0,0,0,0.08);transition:0.3s}
+.stat-card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,0.12)}
+.stat-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:white;font-size:1.3em;flex-shrink:0}
+.stat-icon.red{background:linear-gradient(135deg,#ef4444,#dc2626)}
+.stat-icon.blue{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+.stat-icon.green{background:linear-gradient(135deg,#10b981,#059669)}
+.stat-icon.yellow{background:linear-gradient(135deg,#f59e0b,#d97706)}
+.stat-icon.purple{background:linear-gradient(135deg,#8b5cf6,#7c3aed)}
+.stat-icon.orange{background:linear-gradient(135deg,#f97316,#ea580c)}
+.stat-num{font-size:2em;font-weight:800;color:#1f2937}
+.stat-label{color:#6b7280;font-size:0.9em}
+.blood-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:20px}
+.blood-card{background:white;padding:20px;border-radius:12px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,0.08);cursor:pointer;transition:0.3s;border:2px solid transparent}
+.blood-card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,0.12);border-color:#dc2626}
+.blood-card .type{font-size:2em;font-weight:800;color:#dc2626;margin-bottom:5px}
+.blood-card .count{font-size:0.85em;color:#6b7280}
+.blood-card .status{font-size:0.75em;padding:4px 8px;border-radius:20px;margin-top:8px;display:inline-block;font-weight:600}
+.blood-card .status.ok{background:#d1fae5;color:#065f46}
+.blood-card .status.low{background:#fef3c7;color:#92400e}
+.blood-card .status.critical{background:#fee2e2;color:#991b1b}
+.form-group{margin-bottom:15px}
+.form-group label{display:block;margin-bottom:6px;font-weight:600;color:#374151;font-size:0.9em}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:12px;border:2px solid #e5e7eb;border-radius:10px;font-size:0.95em}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:#dc2626}
+.form-group textarea{min-height:80px;resize:vertical}
+.btn{padding:12px 24px;border:none;border-radius:10px;cursor:pointer;font-size:0.95em;font-weight:600;display:inline-flex;align-items:center;gap:8px;margin:3px;transition:0.3s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.15)}
+.btn-red{background:linear-gradient(135deg,#dc2626,#991b1b);color:white}
+.btn-blue{background:linear-gradient(135deg,#3b82f6,#2563eb);color:white}
+.btn-green{background:linear-gradient(135deg,#059669,#10b981);color:white}
+.btn-yellow{background:linear-gradient(135deg,#d97706,#f59e0b);color:white}
+.btn-gray{background:#6b7280;color:white}
+.table-container{overflow-x:auto;border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:0.9em}
+th,td{padding:12px;text-align:left;border-bottom:1px solid #e5e7eb;white-space:nowrap}
+th{background:#fef2f2;color:#991b1b;font-weight:700}
+tr:hover{background:#fef2f2}
+.badge{padding:6px 12px;border-radius:20px;font-size:0.8em;font-weight:600;display:inline-block}
+.badge-available{background:#d1fae5;color:#065f46}
+.badge-low{background:#fef3c7;color:#92400e}
+.badge-unavailable{background:#fee2e2;color:#991b1b}
+.badge-pending{background:#dbeafe;color:#1e40af}
+.badge-completed{background:#d1fae5;color:#065f46}
+.badge-urgent{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
+.donor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:15px}
+.donor-card{background:white;padding:20px;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,0.08);transition:0.3s}
+.donor-card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,0.12)}
+.donor-header{display:flex;align-items:center;gap:15px;margin-bottom:15px}
+.donor-avatar{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#dc2626,#991b1b);color:white;display:flex;align-items:center;justify-content:center;font-size:1.5em;font-weight:700}
+.donor-info h4{color:#1f2937;font-size:1.1em}
+.donor-info p{color:#6b7280;font-size:0.85em;margin-top:3px}
+.donor-details{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}
+.donor-detail{background:#f9fafb;padding:10px;border-radius:8px;font-size:0.85em}
+.donor-detail label{display:block;color:#9ca3af;font-size:0.75em;margin-bottom:3px}
+.donor-detail span{color:#374151;font-weight:600}
+.request-item{padding:15px;background:#f9fafb;border-radius:12px;margin-bottom:10px;border-left:4px solid #dc2626}
+.request-item.urgent{border-left-color:#dc2626;background:#fef2f2}
+.request-item.normal{border-left-color:#3b82f6}
+.request-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.request-title{font-weight:700;color:#1f2937}
+.request-meta{color:#6b7280;font-size:0.85em;margin-top:5px}
+.search-box{width:100%;padding:12px 16px;border:2px solid #e5e7eb;border-radius:10px;font-size:1em;margin-bottom:15px;transition:0.3s}
+.search-box:focus{outline:none;border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,0.1)}
+.emergency-banner{background:linear-gradient(135deg,#dc2626,#991b1b);color:white;padding:20px;border-radius:16px;margin-bottom:25px;text-align:center}
+.emergency-banner h3{font-size:1.3em;margin-bottom:8px}
+.emergency-banner p{font-size:0.95em;opacity:0.9}
+.emergency-banner .btn{background:white;color:#dc2626;margin-top:15px;font-weight:700}
+.empty{text-align:center;padding:40px;color:#9ca3af}
+.empty i{font-size:3em;margin-bottom:15px;color:#d1d5db}
+.empty p{font-size:1.1em}
+.hidden{display:none!important}
+.form-row-3 {display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px}
+.form-row-2 {display:grid;grid-template-columns:1fr 1fr;gap:15px}
+@media(max-width:768px){
+.menu-toggle{display:flex}
+.sidebar{transform:translateX(-100%);width:280px}
+.sidebar.open{transform:translateX(0)}
+.main-content{margin-left:0;padding:15px;padding-top:70px}
+.page-header h1{font-size:1.4em}
+.stats{grid-template-columns:1fr 1fr;gap:10px}
+.stat-card{padding:18px}
+.stat-icon{width:40px;height:40px;font-size:1.1em}
+.stat-num{font-size:1.5em}
+.blood-grid{grid-template-columns:repeat(2,1fr)}
+.donor-grid{grid-template-columns:1fr}
+.donor-card{padding:15px}
+.donor-details{grid-template-columns:1fr}
+.card{padding:15px}
+.form-group input,.form-group select,.form-group textarea{padding:14px;font-size:16px}
+.btn{padding:14px 20px;font-size:1em;width:100%;justify-content:center}
+table{font-size:0.85em}
+th,td{padding:10px}
+.emergency-banner{padding:15px}
+.emergency-banner h3{font-size:1.1em}
+.form-row-3, .form-row-2 {grid-template-columns:1fr}
+}
+@media(max-width:480px){
+.stats{grid-template-columns:1fr}
+.blood-grid{grid-template-columns:repeat(2,1fr)}
+.login-card{padding:25px}
+.login-card .logo{font-size:2.5em}
+.login-card h2{font-size:1.2em}
+}
+</style>
+</head>
+<body>
+<button class="menu-toggle" id="menuToggle" onclick="toggleMenu()"><i class="fas fa-bars"></i></button>
+<div class="menu-overlay" id="menuOverlay" onclick="toggleMenu()"></div>
+<div id="loginPage" class="login-page">
+<div class="login-card">
+<div class="logo"><i class="fas fa-tint"></i></div>
+<h2>Ethiopia Blood Bank</h2>
+<p class="tagline"><i class="fas fa-heartbeat"></i> Every Drop Counts, Every Life Matters</p>
+<div class="error" id="loginError"><i class="fas fa-exclamation-circle"></i> Wrong username or password!</div>
+<input type="text" id="loginUser" placeholder="Username" value="admin">
+<input type="password" id="loginPass" placeholder="Password" value="admin2024">
+<button onclick="login()"><i class="fas fa-sign-in-alt"></i> Login</button>
+<div class="hint"><strong>Demo:</strong> admin / admin2024<br><small>Helping save lives across Ethiopia</small></div>
+</div>
+</div>
+<div id="mainApp" class="app">
+<div class="sidebar" id="sidebar">
+<div class="sidebar-header">
+<div class="logo-icon"><i class="fas fa-tint"></i></div>
+<h3>Ethiopia Blood Bank</h3>
+<p>Save Lives, Donate Blood</p>
+</div>
+<div class="nav-item active" onclick="showPage('dash',this)"><i class="fas fa-chart-line"></i> Dashboard</div>
+<div class="nav-item" onclick="showPage('inventory',this)"><i class="fas fa-vial"></i> Blood Inventory</div>
+<div class="nav-item" onclick="showPage('donors',this)"><i class="fas fa-users"></i> Donors</div>
+<div class="nav-item" onclick="showPage('requests',this)"><i class="fas fa-hand-holding-medical"></i> Requests</div>
+<div class="nav-item" onclick="showPage('donations',this)"><i class="fas fa-heart"></i> Donations</div>
+<div class="nav-item" onclick="showPage('reports',this)"><i class="fas fa-file-medical-alt"></i> Reports</div>
+<button class="logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+</div>
+<div class="main-content">
+<div id="page-dash" class="page">
+<div class="emergency-banner">
+<h3><i class="fas fa-exclamation-triangle"></i> Emergency Blood Needed</h3>
+<p>O-negative and AB-negative blood types urgently needed in Addis Ababa hospitals</p>
+<button class="btn" onclick="showPage('requests',document.querySelectorAll('.nav-item')[3])"><i class="fas fa-hand-holding-medical"></i> View Requests</button>
+</div>
+<div class="stats">
+<div class="stat-card"><div class="stat-icon red"><i class="fas fa-tint"></i></div><div><div class="stat-num" id="stTotalUnits">0</div><div class="stat-label">Total Units</div></div></div>
+<div class="stat-card"><div class="stat-icon blue"><i class="fas fa-users"></i></div><div><div class="stat-num" id="stDonors">0</div><div class="stat-label">Registered Donors</div></div></div>
+<div class="stat-card"><div class="stat-icon green"><i class="fas fa-check-circle"></i></div><div><div class="stat-num" id="stAvailable">0</div><div class="stat-label">Available Units</div></div></div>
+<div class="stat-card"><div class="stat-icon yellow"><i class="fas fa-hand-holding-medical"></i></div><div><div class="stat-num" id="stPending">0</div><div class="stat-label">Pending Requests</div></div></div>
+<div class="stat-card"><div class="stat-icon purple"><i class="fas fa-heart"></i></div><div><div class="stat-num" id="stDonations">0</div><div class="stat-label">Total Donations</div></div></div>
+<div class="stat-card"><div class="stat-icon orange"><i class="fas fa-exclamation-triangle"></i></div><div><div class="stat-num" id="stUrgent">0</div><div class="stat-label">Urgent Requests</div></div></div>
+</div>
+<div class="card">
+<h2><i class="fas fa-vial"></i> Blood Inventory Status</h2>
+<div class="blood-grid" id="bloodGrid"></div>
+</div>
+<div class="card">
+<h2><i class="fas fa-hand-holding-medical"></i> Recent Blood Requests</h2>
+<div id="recentRequests"></div>
+</div>
+</div>
+<div id="page-inventory" class="page hidden">
+<div class="page-header"><h1><i class="fas fa-vial"></i> Blood Inventory</h1><p>Manage blood units and availability</p></div>
+<div class="card">
+<h2><i class="fas fa-plus-circle"></i> Add Blood Unit</h2>
+<div class="form-row-3">
+<div class="form-group"><label>Blood Type</label><select id="invBloodType"><option value="">Select Type</option><option value="A+">A+</option><option value="A-">A-</option><option value="B+">B+</option><option value="B-">B-</option><option value="AB+">AB+</option><option value="AB-">AB-</option><option value="O+">O+</option><option value="O-">O-</option></select></div>
+<div class="form-group"><label>Units to Add</label><input type="number" id="invUnits" placeholder="Number of units" min="1" value="1"></div>
+<div class="form-group"><label>Donor ID</label><input type="text" id="invDonorId" placeholder="Donor ID (optional)"></div>
+</div>
+<button class="btn btn-red" onclick="addBloodUnit()"><i class="fas fa-plus"></i> Add to Inventory</button>
+<p id="invMsg" style="display:none;margin-top:15px;padding:12px;background:#d1fae5;color:#065f46;border-radius:8px"><i class="fas fa-check"></i> Blood units added!</p>
+</div>
+<div class="card">
+<h2><i class="fas fa-list"></i> Current Inventory</h2>
+<div class="blood-grid" id="inventoryGrid"></div>
+</div>
+</div>
+<div id="page-donors" class="page hidden">
+<div class="page-header"><h1><i class="fas fa-users"></i> Blood Donors</h1><p>Register and manage donors</p></div>
+<div class="card">
+<h2><i class="fas fa-user-plus"></i> Register New Donor</h2>
+<div class="form-row-2">
+<div class="form-group"><label>Full Name</label><input type="text" id="donorName" placeholder="Full name"></div>
+<div class="form-group"><label>Donor ID</label><input type="text" id="donorId" placeholder="e.g. DON001"></div>
+<div class="form-group"><label>Blood Type</label><select id="donorBloodType"><option value="">Select Type</option><option value="A+">A+</option><option value="A-">A-</option><option value="B+">B+</option><option value="B-">B-</option><option value="AB+">AB+</option><option value="AB-">AB-</option><option value="O+">O+</option><option value="O-">O-</option></select></div>
+<div class="form-group"><label>Phone</label><input type="text" id="donorPhone" placeholder="+251..."></div>
+<div class="form-group"><label>Email</label><input type="email" id="donorEmail" placeholder="Email"></div>
+<div class="form-group"><label>City/Region</label><select id="donorCity"><option value="">Select City</option><option value="Addis Ababa">Addis Ababa</option><option value="Dire Dawa">Dire Dawa</option><option value="Mekelle">Mekelle</option><option value="Bahir Dar">Bahir Dar</option><option value="Hawassa">Hawassa</option><option value="Adama">Adama</option><option value="Gondar">Gondar</option><option value="Jimma">Jimma</option></select></div>
+<div class="form-group"><label>Last Donation Date</label><input type="date" id="donorLastDate"></div>
+<div class="form-group"><label>Health Status</label><select id="donorHealth"><option value="Healthy">Healthy</option><option value="Under Observation">Under Observation</option><option value="Not Eligible">Not Eligible</option></select></div>
+</div>
+<button class="btn btn-red" onclick="addDonor()" style="margin-top:10px"><i class="fas fa-plus"></i> Register Donor</button>
+<p id="donorMsg" style="display:none;margin-top:15px;padding:12px;background:#d1fae5;color:#065f46;border-radius:8px"><i class="fas fa-check"></i> Donor registered!</p>
+</div>
+<div class="card">
+<h2><i class="fas fa-search"></i> Find Donors</h2>
+<div style="display:flex;gap:15px;flex-wrap:wrap;margin-bottom:15px">
+<div style="flex:1;min-width:200px"><input type="text" id="donorSearch" class="search-box" placeholder="Search by name or ID..." onkeyup="searchDonors()"></div>
+<div style="flex:1;min-width:150px"><select id="filterBloodType" onchange="filterDonors()"><option value="">All Blood Types</option><option value="A+">A+</option><option value="A-">A-</option><option value="B+">B+</option><option value="B-">B-</option><option value="AB+">AB+</option><option value="AB-">AB-</option><option value="O+">O+</option><option value="O-">O-</option></select></div>
+<div style="flex:1;min-width:150px"><select id="filterCity" onchange="filterDonors()"><option value="">All Cities</option><option value="Addis Ababa">Addis Ababa</option><option value="Dire Dawa">Dire Dawa</option><option value="Mekelle">Mekelle</option><option value="Bahir Dar">Bahir Dar</option><option value="Hawassa">Hawassa</option><option value="Adama">Adama</option><option value="Gondar">Gondar</option><option value="Jimma">Jimma</option></select></div>
+</div>
+<div class="donor-grid" id="donorList"></div>
+</div>
+</div>
+<div id="page-requests" class="page hidden">
+<div class="page-header"><h1><i class="fas fa-hand-holding-medical"></i> Blood Requests</h1><p>Manage blood requests from hospitals</p></div>
+<div class="card">
+<h2><i class="fas fa-plus-circle"></i> New Blood Request</h2>
+<div class="form-row-2">
+<div class="form-group"><label>Hospital Name</label><input type="text" id="reqHospital" placeholder="Hospital name"></div>
+<div class="form-group"><label>Patient Name</label><input type="text" id="reqPatient" placeholder="Patient name"></div>
+<div class="form-group"><label>Blood Type Needed</label><select id="reqBloodType"><option value="">Select Type</option><option value="A+">A+</option><option value="A-">A-</option><option value="B+">B+</option><option value="B-">B-</option><option value="AB+">AB+</option><option value="AB-">AB-</option><option value="O+">O+</option><option value="O-">O-</option></select></div>
+<div class="form-group"><label>Units Needed</label><input type="number" id="reqUnits" placeholder="Units" min="1" value="1"></div>
+<div class="form-group"><label>Urgency</label><select id="reqUrgency"><option value="Normal">Normal</option><option value="Urgent">Urgent</option><option value="Critical">Critical</option></select></div>
+<div class="form-group"><label>Contact Phone</label><input type="text" id="reqPhone" placeholder="+251..."></div>
+<div class="form-group" style="grid-column:1/-1"><label>Additional Notes</label><textarea id="reqNotes" placeholder="Any special requirements..."></textarea></div>
+</div>
+<button class="btn btn-red" onclick="addRequest()" style="margin-top:10px"><i class="fas fa-paper-plane"></i> Submit Request</button>
+<p id="reqMsg" style="display:none;margin-top:15px;padding:12px;background:#d1fae5;color:#065f46;border-radius:8px"><i class="fas fa-check"></i> Request submitted!</p>
+</div>
+<div class="card">
+<h2><i class="fas fa-list"></i> All Requests</h2>
+<div style="display:flex;gap:15px;flex-wrap:wrap;margin-bottom:15px">
+<div style="flex:1;min-width:200px"><input type="text" id="reqSearch" class="search-box" placeholder="Search requests..." onkeyup="searchRequests()"></div>
+<div style="flex:1;min-width:150px"><select id="filterReqStatus" onchange="filterRequests()"><option value="">All Status</option><option value="Pending">Pending</option><option value="Approved">Approved</option><option value="Completed">Completed</option><option value="Cancelled">Cancelled</option></select></div>
+</div>
+<div id="requestList"></div>
+</div>
+</div>
+<div id="page-donations" class="page hidden">
+<div class="page-header"><h1><i class="fas fa-heart"></i> Donation History</h1><p>Track all blood donations</p></div>
+<div class="card">
+<h2><i class="fas fa-plus-circle"></i> Record New Donation</h2>
+<div class="form-row-3">
+<div class="form-group"><label>Donor</label><select id="donDonor"><option value="">Select Donor</option></select></div>
+<div class="form-group"><label>Blood Type</label><select id="donBloodType"><option value="">Select Type</option><option value="A+">A+</option><option value="A-">A-</option><option value="B+">B+</option><option value="B-">B-</option><option value="AB+">AB+</option><option value="AB-">AB-</option><option value="O+">O+</option><option value="O-">O-</option></select></div>
+<div class="form-group"><label>Units Donated</label><input type="number" id="donUnits" placeholder="Units" min="1" value="1"></div>
+</div>
+<div class="form-group" style="margin-top:15px"><label>Notes</label><textarea id="donNotes" placeholder="Any notes about the donation..."></textarea></div>
+<button class="btn btn-red" onclick="addDonation()" style="margin-top:10px"><i class="fas fa-heart"></i> Record Donation</button>
+<p id="donMsg" style="display:none;margin-top:15px;padding:12px;background:#d1fae5;color:#065f46;border-radius:8px"><i class="fas fa-check"></i> Donation recorded!</p>
+</div>
+<div class="card">
+<h2><i class="fas fa-history"></i> Recent Donations</h2>
+<div class="table-container">
+<table><thead><tr><th>Date</th><th>Donor</th><th>ID</th><th>Type</th><th>Units</th><th>Status</th></tr></thead><tbody id="donationTable"></tbody></table>
+</div>
+</div>
+</div>
+<div id="page-reports" class="page hidden">
+<div class="page-header"><h1><i class="fas fa-file-medical-alt"></i> Reports</h1><p>Generate and export reports</p></div>
+<div class="card">
+<h2><i class="fas fa-filter"></i> Filter</h2>
+<div style="display:flex;gap:15px;flex-wrap:wrap;margin-bottom:15px">
+<div style="flex:1;min-width:120px"><label style="font-size:0.85em;color:#6b7280">From</label><input type="date" id="repFrom"></div>
+<div style="flex:1;min-width:120px"><label style="font-size:0.85em;color:#6b7280">To</label><input type="date" id="repTo"></div>
+<div style="flex:1;min-width:140px"><label style="font-size:0.85em;color:#6b7280">Blood Type</label><select id="repBloodType"><option value="">All</option><option value="A+">A+</option><option value="A-">A-</option><option value="B+">B+</option><option value="B-">B-</option><option value="AB+">AB+</option><option value="AB-">AB-</option><option value="O+">O+</option><option value="O-">O-</option></select></div>
+<div style="flex:1;min-width:140px"><label style="font-size:0.85em;color:#6b7280">Report Type</label><select id="repType"><option value="donations">Donations</option><option value="requests">Requests</option><option value="inventory">Inventory</option></select></div>
+</div>
+<button class="btn btn-blue" onclick="genReport()"><i class="fas fa-eye"></i> View Report</button>
+<button class="btn btn-red" onclick="dlPDF()"><i class="fas fa-file-pdf"></i> PDF</button>
+<button class="btn btn-green" onclick="dlCSV()"><i class="fas fa-file-csv"></i> CSV</button>
+</div>
+<div class="card" id="repResult" style="display:none">
+<h2><i class="fas fa-file-alt"></i> Report Preview</h2>
+<p id="repInfo" style="color:#6b7280;margin-bottom:15px"></p>
+<div class="table-container" id="repTable"></div>
+</div>
+</div>
+</div>
+</div>
+<script>
+
+var donors=[];
+var inventory={};
+var requests=[];
+var donations=[];
+var curRep=[];
+var cities=['Addis Ababa','Dire Dawa','Mekelle','Bahir Dar','Hawassa','Adama','Gondar','Jimma'];
+var bloodTypes=['A+','A-','B+','B-','AB+','AB-','O+','O-'];
+
+function loadDemo(){
+  donors=[
+    {id:'DON001',name:'Abebe Kebede',bloodType:'O+',phone:'+251911111111',email:'abebe@email.com',city:'Addis Ababa',lastDonation:'2026-05-15',health:'Healthy'},
+    {id:'DON002',name:'Almaz Tadesse',bloodType:'A+',phone:'+251922222222',email:'almaz@email.com',city:'Addis Ababa',lastDonation:'2026-04-20',health:'Healthy'},
+    {id:'DON003',name:'Dawit Hailu',bloodType:'B+',phone:'+251933333333',email:'dawit@email.com',city:'Dire Dawa',lastDonation:'2026-03-10',health:'Healthy'},
+    {id:'DON004',name:'Fatuma Ahmed',bloodType:'AB-',phone:'+251944444444',email:'fatuma@email.com',city:'Mekelle',lastDonation:'2026-05-01',health:'Healthy'},
+    {id:'DON005',name:'Helen Desta',bloodType:'O-',phone:'+251955555555',email:'helen@email.com',city:'Bahir Dar',lastDonation:'2026-02-28',health:'Healthy'},
+    {id:'DON006',name:'Girma Bekele',bloodType:'A-',phone:'+251966666666',email:'girma@email.com',city:'Hawassa',lastDonation:'2026-05-20',health:'Healthy'},
+    {id:'DON007',name:'Isaac Solomon',bloodType:'B-',phone:'+251977777777',email:'isaac@email.com',city:'Adama',lastDonation:'2026-01-15',health:'Under Observation'},
+    {id:'DON008',name:'Jemal Yusuf',bloodType:'AB+',phone:'+251988888888',email:'jemal@email.com',city:'Gondar',lastDonation:'2026-04-05',health:'Healthy'}
+  ];
+  inventory={'A+':12,'A-':5,'B+':8,'B-':3,'AB+':6,'AB-':2,'O+':15,'O-':4};
+  requests=[
+    {id:'REQ001',hospital:'Black Lion Hospital',patient:'Patient A',bloodType:'O-',units:2,urgency:'Critical',phone:'+2511111111',notes:'Emergency surgery',status:'Pending',date:'2026-06-06'},
+    {id:'REQ002',hospital:'St. Paul Hospital',patient:'Patient B',bloodType:'A+',units:3,urgency:'Urgent',phone:'+2512222222',notes:'Accident victim',status:'Pending',date:'2026-06-05'},
+    {id:'REQ003',hospital:'Tikur Anbessa',patient:'Patient C',bloodType:'B+',units:1,urgency:'Normal',phone:'+2513333333',notes:'Scheduled procedure',status:'Completed',date:'2026-06-04'}
+  ];
+  donations=[
+    {id:'DON001',date:'2026-06-06',donor:'Abebe Kebede',donorId:'DON001',bloodType:'O+',units:1,status:'Completed'},
+    {id:'DON002',date:'2026-06-05',donor:'Almaz Tadesse',donorId:'DON002',bloodType:'A+',units:1,status:'Completed'},
+    {id:'DON003',date:'2026-06-04',donor:'Dawit Hailu',donorId:'DON003',bloodType:'B+',units:1,status:'Completed'}
+  ];
+  localStorage.setItem('bb_donors',JSON.stringify(donors));
+  localStorage.setItem('bb_inventory',JSON.stringify(inventory));
+  localStorage.setItem('bb_requests',JSON.stringify(requests));
+  localStorage.setItem('bb_donations',JSON.stringify(donations));
+}
+
+function init(){
+  var d=localStorage.getItem('bb_donors');
+  var inv=localStorage.getItem('bb_inventory');
+  var r=localStorage.getItem('bb_requests');
+  var don=localStorage.getItem('bb_donations');
+  if(d){donors=JSON.parse(d);}else{loadDemo();}
+  if(inv){inventory=JSON.parse(inv);}
+  if(r){requests=JSON.parse(r);}
+  if(don){donations=JSON.parse(don);}
+  if(localStorage.getItem('bb_session')==='active'){showApp();}
+  var today=new Date().toISOString().split('T')[0];
+  document.getElementById('repFrom').value=today;
+  document.getElementById('repTo').value=today;
+  updateDashboard();
+  renderInventory();
+  renderDonors();
+  renderRequests();
+  renderDonations();
+  updateDonorSelect();
+}
+
+function toggleMenu(){
+  var sidebar=document.getElementById('sidebar');
+  var overlay=document.getElementById('menuOverlay');
+  sidebar.classList.toggle('open');
+  overlay.classList.toggle('show');
+}
+
+function login(){
+  var u=document.getElementById('loginUser').value.trim();
+  var p=document.getElementById('loginPass').value;
+  if(u==='admin'&&p==='admin2024'){
+    localStorage.setItem('bb_session','active');
+    showApp();
+  }else{
+    document.getElementById('loginError').style.display='block';
+    setTimeout(function(){document.getElementById('loginError').style.display='none';},3000);
+  }
+}
+
+function logout(){
+  localStorage.removeItem('bb_session');
+  location.reload();
+}
+
+function showApp(){
+  document.getElementById('loginPage').style.display='none';
+  document.getElementById('mainApp').style.display='block';
+  updateDashboard();
+}
+
+function showPage(page,nav){
+  var pages=document.querySelectorAll('.page');
+  for(var i=0;i<pages.length;i++){pages[i].classList.add('hidden');}
+  document.getElementById('page-'+page).classList.remove('hidden');
+  var navs=document.querySelectorAll('.nav-item');
+  for(var i=0;i<navs.length;i++){navs[i].classList.remove('active');}
+  if(nav){nav.classList.add('active');}
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('menuOverlay').classList.remove('show');
+  if(page==='dash'){updateDashboard();}
+  if(page==='inventory'){renderInventory();}
+  if(page==='donors'){renderDonors();}
+  if(page==='requests'){renderRequests();}
+  if(page==='donations'){renderDonations();}
+}
+
+function updateDashboard(){
+  var totalUnits=0;
+  for(var type in inventory){totalUnits+=inventory[type];}
+  var available=totalUnits;
+  var pending=0,urgent=0;
+  for(var i=0;i<requests.length;i++){
+    if(requests[i].status==='Pending'){pending++;}
+    if(requests[i].urgency==='Critical'||requests[i].urgency==='Urgent'){urgent++;}
+  }
+  document.getElementById('stTotalUnits').textContent=totalUnits;
+  document.getElementById('stDonors').textContent=donors.length;
+  document.getElementById('stAvailable').textContent=available;
+  document.getElementById('stPending').textContent=pending;
+  document.getElementById('stDonations').textContent=donations.length;
+  document.getElementById('stUrgent').textContent=urgent;
+  renderBloodGrid();
+  renderRecentRequests();
+}
+
+function renderBloodGrid(){
+  var box=document.getElementById('bloodGrid');
+  var invBox=document.getElementById('inventoryGrid');
+  var html='';
+  for(var i=0;i<bloodTypes.length;i++){
+    var type=bloodTypes[i];
+    var count=inventory[type]||0;
+    var status='ok',statusText='Available';
+    if(count===0){status='critical';statusText='Out of Stock';}
+    else if(count<5){status='low';statusText='Low Stock';}
+    html+='<div class="blood-card"><div class="type">'+type+'</div><div class="count">'+count+' units</div><span class="status '+status+'">'+statusText+'</span></div>';
+  }
+  if(box){box.innerHTML=html;}
+  if(invBox){invBox.innerHTML=html;}
+}
+
+function renderRecentRequests(){
+  var box=document.getElementById('recentRequests');
+  var recent=requests.slice(0,5);
+  if(recent.length===0){
+    box.innerHTML='<div class="empty"><i class="fas fa-hand-holding-medical"></i><p>No recent requests</p></div>';
+    return;
+  }
+  var html='';
+  for(var i=0;i<recent.length;i++){
+    var r=recent[i];
+    var cls=r.urgency==='Critical'?'urgent':r.urgency==='Urgent'?'urgent':'normal';
+    var badge=r.status==='Pending'?'badge-pending':r.status==='Completed'?'badge-completed':'badge-unavailable';
+    html+='<div class="request-item '+cls+'"><div class="request-header"><div><div class="request-title">'+r.hospital+'</div><div class="request-meta">'+r.patient+' | '+r.bloodType+' | '+r.units+' units | '+r.date+'</div></div><span class="badge '+badge+'">'+r.status+'</span></div><div style="color:#6b7280;font-size:0.85em;margin-top:5px"><i class="fas fa-phone"></i> '+r.phone+' | '+r.notes+'</div></div>';
+  }
+  box.innerHTML=html;
+}
+
+function addBloodUnit(){
+  var type=document.getElementById('invBloodType').value;
+  var units=parseInt(document.getElementById('invUnits').value)||0;
+  if(!type||units<1){alert('Select blood type and units!');return;}
+  inventory[type]=(inventory[type]||0)+units;
+  localStorage.setItem('bb_inventory',JSON.stringify(inventory));
+  document.getElementById('invBloodType').value='';
+  document.getElementById('invUnits').value='1';
+  document.getElementById('invDonorId').value='';
+  document.getElementById('invMsg').style.display='block';
+  setTimeout(function(){document.getElementById('invMsg').style.display='none';},3000);
+  renderInventory();
+  updateDashboard();
+}
+
+function renderInventory(){
+  renderBloodGrid();
+}
+
+function addDonor(){
+  var name=document.getElementById('donorName').value.trim();
+  var id=document.getElementById('donorId').value.trim().toUpperCase();
+  var bloodType=document.getElementById('donorBloodType').value;
+  var phone=document.getElementById('donorPhone').value.trim();
+  var email=document.getElementById('donorEmail').value.trim();
+  var city=document.getElementById('donorCity').value;
+  var lastDate=document.getElementById('donorLastDate').value;
+  var health=document.getElementById('donorHealth').value;
+  if(!name||!id||!bloodType){alert('Enter name, ID and blood type!');return;}
+  for(var i=0;i<donors.length;i++){if(donors[i].id===id){alert('Donor ID already exists!');return;}}
+  donors.push({id:id,name:name,bloodType:bloodType,phone:phone,email:email,city:city,lastDonation:lastDate,health:health});
+  localStorage.setItem('bb_donors',JSON.stringify(donors));
+  document.getElementById('donorName').value='';
+  document.getElementById('donorId').value='';
+  document.getElementById('donorPhone').value='';
+  document.getElementById('donorEmail').value='';
+  document.getElementById('donorMsg').style.display='block';
+  setTimeout(function(){document.getElementById('donorMsg').style.display='none';},3000);
+  renderDonors();
+  updateDashboard();
+  updateDonorSelect();
+}
+
+function renderDonors(){
+  var box=document.getElementById('donorList');
+  box.innerHTML='';
+  for(var i=0;i<donors.length;i++){
+    var d=donors[i];
+    var healthBadge=d.health==='Healthy'?'badge-available':d.health==='Under Observation'?'badge-pending':'badge-unavailable';
+    box.innerHTML+='<div class="donor-card"><div class="donor-header"><div class="donor-avatar">'+d.bloodType+'</div><div class="donor-info"><h4>'+d.name+'</h4><p><i class="fas fa-id-card"></i> '+d.id+' | <span class="badge '+healthBadge+'">'+d.health+'</span></p></div></div><div class="donor-details"><div class="donor-detail"><label>Phone</label><span><i class="fas fa-phone"></i> '+d.phone+'</span></div><div class="donor-detail"><label>City</label><span><i class="fas fa-map-marker-alt"></i> '+d.city+'</span></div><div class="donor-detail"><label>Email</label><span><i class="fas fa-envelope"></i> '+(d.email||'-')+'</span></div><div class="donor-detail"><label>Last Donation</label><span><i class="fas fa-calendar"></i> '+(d.lastDonation||'Never')+'</span></div></div><div style="display:flex;gap:8px;margin-top:15px"><button class="btn btn-blue" onclick="contactDonor(\''+d.id+'\')" style="flex:1;padding:8px;font-size:0.85em"><i class="fas fa-phone"></i> Contact</button><button class="btn btn-red" onclick="deleteDonor(\''+d.id+'\')" style="padding:8px;font-size:0.85em"><i class="fas fa-trash"></i></button></div></div>';
+  }
+}
+
+function contactDonor(id){
+  var d=null;
+  for(var i=0;i<donors.length;i++){if(donors[i].id===id){d=donors[i];break;}}
+  if(d){alert('Contact: ' + d.name + '\nPhone: ' + d.phone + '\nEmail: ' + (d.email || 'N/A'));}
+}
+
+function deleteDonor(id){
+  if(!confirm('Delete donor '+id+'?')){return;}
+  var nd=[];
+  for(var i=0;i<donors.length;i++){if(donors[i].id!==id){nd.push(donors[i]);}}
+  donors=nd;
+  localStorage.setItem('bb_donors',JSON.stringify(donors));
+  renderDonors();
+  updateDashboard();
+  updateDonorSelect();
+}
+
+function searchDonors(){
+  var q=document.getElementById('donorSearch').value.toLowerCase();
+  var cards=document.querySelectorAll('.donor-card');
+  for(var i=0;i<cards.length;i++){
+    cards[i].style.display=cards[i].textContent.toLowerCase().indexOf(q)!==-1?'block':'none';
+  }
+}
+
+function filterDonors(){
+  var bt=document.getElementById('filterBloodType').value;
+  var city=document.getElementById('filterCity').value;
+  var cards=document.querySelectorAll('.donor-card');
+  for(var i=0;i<cards.length;i++){
+    var show=true;
+    if(bt&&cards[i].textContent.indexOf(bt)===-1){show=false;}
+    if(city&&cards[i].textContent.indexOf(city)===-1){show=false;}
+    cards[i].style.display=show?'block':'none';
+  }
+}
+
+function updateDonorSelect(){
+  var sel=document.getElementById('donDonor');
+  if(sel){
+    sel.innerHTML='<option value="">Select Donor</option>';
+    for(var i=0;i<donors.length;i++){
+      sel.innerHTML+='<option value="'+donors[i].id+'">'+donors[i].name+' ('+donors[i].bloodType+')</option>';
+    }
+  }
+}
+
+function addRequest(){
+  var hospital=document.getElementById('reqHospital').value.trim();
+  var patient=document.getElementById('reqPatient').value.trim();
+  var bloodType=document.getElementById('reqBloodType').value;
+  var units=parseInt(document.getElementById('reqUnits').value)||0;
+  var urgency=document.getElementById('reqUrgency').value;
+  var phone=document.getElementById('reqPhone').value.trim();
+  var notes=document.getElementById('reqNotes').value.trim();
+  if(!hospital||!patient||!bloodType||units<1){alert('Fill all required fields!');return;}
+  var id='REQ'+(requests.length+1).toString().padStart(3,'0');
+  var date=new Date().toISOString().split('T')[0];
+  requests.push({id:id,hospital:hospital,patient:patient,bloodType:bloodType,units:units,urgency:urgency,phone:phone,notes:notes,status:'Pending',date:date});
+  localStorage.setItem('bb_requests',JSON.stringify(requests));
+  document.getElementById('reqHospital').value='';
+  document.getElementById('reqPatient').value='';
+  document.getElementById('reqBloodType').value='';
+  document.getElementById('reqUnits').value='1';
+  document.getElementById('reqUrgency').value='Normal';
+  document.getElementById('reqPhone').value='';
+  document.getElementById('reqNotes').value='';
+  document.getElementById('reqMsg').style.display='block';
+  setTimeout(function(){document.getElementById('reqMsg').style.display='none';},3000);
+  renderRequests();
+  updateDashboard();
+}
+
+function renderRequests(){
+  var box=document.getElementById('requestList');
+  box.innerHTML='';
+  for(var i=0;i<requests.length;i++){
+    var r=requests[i];
+    var cls=r.urgency==='Critical'?'urgent':r.urgency==='Urgent'?'urgent':'normal';
+    var badge=r.status==='Pending'?'badge-pending':r.status==='Completed'?'badge-completed':'badge-unavailable';
+    var urgentBadge=r.urgency==='Critical'||r.urgency==='Urgent'?'<span class="badge badge-urgent"><i class="fas fa-exclamation-circle"></i> '+r.urgency+'</span>':'';
+    box.innerHTML+='<div class="request-item '+cls+'"><div class="request-header"><div><div class="request-title">'+r.hospital+' '+urgentBadge+'</div><div class="request-meta">'+r.patient+' | <strong>'+r.bloodType+'</strong> | '+r.units+' units | '+r.date+'</div></div><span class="badge '+badge+'">'+r.status+'</span></div><div style="color:#6b7280;font-size:0.85em;margin-top:10px"><i class="fas fa-phone"></i> '+r.phone+'</div><div style="color:#6b7280;font-size:0.85em;margin-top:5px"><i class="fas fa-sticky-note"></i> '+r.notes+'</div><div style="display:flex;gap:8px;margin-top:15px">'+(r.status==='Pending'?'<button class="btn btn-green" onclick="approveRequest(\''+r.id+'\')" style="padding:8px 16px;font-size:0.85em"><i class="fas fa-check"></i> Approve</button><button class="btn btn-red" onclick="cancelRequest(\''+r.id+'\')" style="padding:8px 16px;font-size:0.85em"><i class="fas fa-times"></i> Cancel</button>':'')+'</div></div>';
+  }
+}
+
+function approveRequest(id){
+  for(var i=0;i<requests.length;i++){
+    if(requests[i].id===id){
+      var type=requests[i].bloodType;
+      var units=requests[i].units;
+      if((inventory[type]||0)<units){alert('Not enough '+type+' blood in inventory!');return;}
+      inventory[type]-=units;
+      requests[i].status='Completed';
+      localStorage.setItem('bb_inventory',JSON.stringify(inventory));
+      localStorage.setItem('bb_requests',JSON.stringify(requests));
+      renderRequests();
+      updateDashboard();
+      renderInventory();
+      return;
+    }
+  }
+}
+
+function cancelRequest(id){
+  for(var i=0;i<requests.length;i++){
+    if(requests[i].id===id){requests[i].status='Cancelled';break;}
+  }
+  localStorage.setItem('bb_requests',JSON.stringify(requests));
+  renderRequests();
+  updateDashboard();
+}
+
+function searchRequests(){
+  var q=document.getElementById('reqSearch').value.toLowerCase();
+  var items=document.querySelectorAll('.request-item');
+  for(var i=0;i<items.length;i++){
+    items[i].style.display=items[i].textContent.toLowerCase().indexOf(q)!==-1?'block':'none';
+  }
+}
+
+function filterRequests(){
+  var status=document.getElementById('filterReqStatus').value;
+  var items=document.querySelectorAll('.request-item');
+  for(var i=0;i<items.length;i++){
+    if(status&&items[i].textContent.indexOf(status)===-1){items[i].style.display='none';}
+    else{items[i].style.display='block';}
+  }
+}
+
+function addDonation(){
+  var donorId=document.getElementById('donDonor').value;
+  var bloodType=document.getElementById('donBloodType').value;
+  var units=parseInt(document.getElementById('donUnits').value)||0;
+  var notes=document.getElementById('donNotes').value.trim();
+  if(!donorId||!bloodType||units<1){alert('Select donor, blood type and units!');return;}
+  var donor=null;
+  for(var i=0;i<donors.length;i++){if(donors[i].id===donorId){donor=donors[i];break;}}
+  var id='DON'+(donations.length+1).toString().padStart(3,'0');
+  var date=new Date().toISOString().split('T')[0];
+  donations.push({id:id,date:date,donor:donor.name,donorId:donorId,bloodType:bloodType,units:units,status:'Completed',notes:notes});
+  inventory[bloodType]=(inventory[bloodType]||0)+units;
+  for(var i=0;i<donors.length;i++){if(donors[i].id===donorId){donors[i].lastDonation=date;break;}}
+  localStorage.setItem('bb_donations',JSON.stringify(donations));
+  localStorage.setItem('bb_inventory',JSON.stringify(inventory));
+  localStorage.setItem('bb_donors',JSON.stringify(donors));
+  document.getElementById('donDonor').value='';
+  document.getElementById('donBloodType').value='';
+  document.getElementById('donUnits').value='1';
+  document.getElementById('donNotes').value='';
+  document.getElementById('donMsg').style.display='block';
+  setTimeout(function(){document.getElementById('donMsg').style.display='none';},3000);
+  renderDonations();
+  updateDashboard();
+  renderInventory();
+  renderDonors();
+}
+
+function renderDonations(){
+  var tb=document.getElementById('donationTable');
+  tb.innerHTML='';
+  for(var i=0;i<donations.length;i++){
+    var d=donations[i];
+    tb.innerHTML+='<tr><td>'+d.date+'</td><td>'+d.donor+'</td><td>'+d.donorId+'</td><td><span class="badge badge-available">'+d.bloodType+'</span></td><td>'+d.units+'</td><td><span class="badge badge-completed">'+d.status+'</span></td></tr>';
+  }
+}
+
+function genReport(){
+  var from=document.getElementById('repFrom').value;
+  var to=document.getElementById('repTo').value;
+  var bloodType=document.getElementById('repBloodType').value;
+  var type=document.getElementById('repType').value;
+  if(!from||!to){alert('Select date range!');return;}
+  var data=[];
+  if(type==='donations'){
+    for(var i=0;i<donations.length;i++){var d=donations[i];if(d.date>=from&&d.date<=to&&(!bloodType||d.bloodType===bloodType)){data.push(d);}}
+  }else if(type==='requests'){
+    for(var i=0;i<requests.length;i++){var r=requests[i];if(r.date>=from&&r.date<=to&&(!bloodType||r.bloodType===bloodType)){data.push(r);}}
+  }else{
+    for(var i=0;i<bloodTypes.length;i++){var bt=bloodTypes[i];data.push({bloodType:bt,units:inventory[bt]||0});}
+  }
+  curRep=data;
+  document.getElementById('repResult').style.display='block';
+  document.getElementById('repInfo').textContent='Period: '+from+' to '+to+' | Records: '+data.length;
+  var html='';
+  if(type==='donations'){
+    html='<table><thead><tr><th>#</th><th>Date</th><th>Donor</th><th>ID</th><th>Type</th><th>Units</th><th>Status</th></tr></thead><tbody>';
+    for(var i=0;i<data.length;i++){var r=data[i];html+='<tr><td>'+(i+1)+'</td><td>'+r.date+'</td><td>'+r.donor+'</td><td>'+r.donorId+'</td><td><span class="badge badge-available">'+r.bloodType+'</span></td><td>'+r.units+'</td><td><span class="badge badge-completed">'+r.status+'</span></td></tr>';}
+  }else if(type==='requests'){
+    html='<table><thead><tr><th>#</th><th>Date</th><th>Hospital</th><th>Patient</th><th>Type</th><th>Units</th><th>Urgency</th><th>Status</th></tr></thead><tbody>';
+    for(var i=0;i<data.length;i++){var r=data[i];var badge=r.status==='Pending'?'badge-pending':r.status==='Completed'?'badge-completed':'badge-unavailable';html+='<tr><td>'+(i+1)+'</td><td>'+r.date+'</td><td>'+r.hospital+'</td><td>'+r.patient+'</td><td><span class="badge badge-available">'+r.bloodType+'</span></td><td>'+r.units+'</td><td><span class="badge '+(r.urgency==='Critical'?'badge-urgent':'badge-pending')+'">'+r.urgency+'</span></td><td><span class="badge '+badge+'">'+r.status+'</span></td></tr>';}
+  }else{
+    html='<table><thead><tr><th>Blood Type</th><th>Available Units</th><th>Status</th></tr></thead><tbody>';
+    for(var i=0;i<data.length;i++){var r=data[i];var status=r.units>5?'badge-available':r.units>0?'badge-low':'badge-unavailable';var statusText=r.units>5?'Good':r.units>0?'Low':'Out of Stock';html+='<tr><td><span class="badge badge-available">'+r.bloodType+'</span></td><td>'+r.units+'</td><td><span class="badge '+status+'">'+statusText+'</span></td></tr>';}
+  }
+  html+='</tbody></table>';
+  document.getElementById('repTable').innerHTML=html;
+}
+
+function dlPDF(){
+  if(!curRep || curRep.length===0){alert('Generate report first!');return;}
+  var from=document.getElementById('repFrom').value;
+  var to=document.getElementById('repTo').value;
+  var type=document.getElementById('repType').value;
+  var html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Blood Bank Report</title><style>';
+  html+='body{font-family:Arial,sans-serif;padding:30px;font-size:12px;color:#333}';
+  html+='h1{color:#dc2626;text-align:center;font-size:26px;margin-bottom:5px}';
+  html+='.subtitle{text-align:center;color:#666;margin-bottom:25px;font-size:14px}';
+  html+='table{width:100%;border-collapse:collapse;font-size:11px}';
+  html+='th{background:#dc2626;color:white;padding:10px;text-align:left;font-weight:600}';
+  html+='td{padding:8px 10px;border-bottom:1px solid #ddd}';
+  html+='tr:nth-child(even){background:#fef2f2}';
+  html+='.footer{text-align:center;margin-top:30px;font-size:11px;color:#9ca3af;border-top:1px solid #e5e7eb;padding-top:15px}';
+  html+='</style></head><body>';
+  html+='<h1>Ethiopia Blood Bank Report</h1>';
+  html+='<p class="subtitle">Period: <strong>'+from+'</strong> to <strong>'+to+'</strong></p>';
+  html+='<p class="subtitle">Report Type: <strong>'+type.toUpperCase()+'</strong></p>';
+  html+='<table><thead>';
+  if(type==='donations'){
+    html+='<tr><th>#</th><th>Date</th><th>Donor</th><th>ID</th><th>Type</th><th>Units</th><th>Status</th></tr></thead><tbody>';
+    for(var i=0;i<curRep.length;i++){var r=curRep[i];html+='<tr><td>'+(i+1)+'</td><td>'+r.date+'</td><td>'+r.donor+'</td><td>'+r.donorId+'</td><td>'+r.bloodType+'</td><td>'+r.units+'</td><td>'+r.status+'</td></tr>';}
+  }else if(type==='requests'){
+    html+='<tr><th>#</th><th>Date</th><th>Hospital</th><th>Patient</th><th>Type</th><th>Units</th><th>Urgency</th><th>Status</th></tr></thead><tbody>';
+    for(var i=0;i<curRep.length;i++){var r=curRep[i];html+='<tr><td>'+(i+1)+'</td><td>'+r.date+'</td><td>'+r.hospital+'</td><td>'+r.patient+'</td><td>'+r.bloodType+'</td><td>'+r.units+'</td><td>'+r.urgency+'</td><td>'+r.status+'</td></tr>';}
+  }else{
+    html+='<tr><th>Blood Type</th><th>Available Units</th><th>Status</th></tr></thead><tbody>';
+    for(var i=0;i<curRep.length;i++){var r=curRep[i];var status=r.units>5?'Good':r.units>0?'Low':'Out of Stock';html+='<tr><td>'+r.bloodType+'</td><td>'+r.units+'</td><td>'+status+'</td></tr>';}
+  }
+  html+='</tbody></table>';
+  html+='<div class="footer">Generated on '+new Date().toLocaleString()+' | Ethiopia Blood Bank Management System</div>';
+  html+='</body></html>';
+  var blob=new Blob([html],{type:'text/html'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;
+  a.download='Blood-Bank-Report-'+from+'-to-'+to+'.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  var w=window.open(url,'_blank');
+  if(w){setTimeout(function(){w.print();},500);}
+}
+
+function dlCSV(){
+  var from=document.getElementById('repFrom').value;
+  var to=document.getElementById('repTo').value;
+  var bloodType=document.getElementById('repBloodType').value;
+  var type=document.getElementById('repType').value;
+  var data=[];
+  if(type==='donations'){
+    for(var i=0;i<donations.length;i++){var d=donations[i];if(d.date>=from&&d.date<=to&&(!bloodType||d.bloodType===bloodType)){data.push(d);}}
+    var csv='Date,Donor,ID,Blood Type,Units,Status,Notes\n';
+    for(var i=0;i<data.length;i++){var r=data[i];csv+=r.date+','+r.donor+','+r.donorId+','+r.bloodType+','+r.units+','+r.status+','+(r.notes||'')+'\n';}
+  }else if(type==='requests'){
+    for(var i=0;i<requests.length;i++){var r=requests[i];if(r.date>=from&&r.date<=to&&(!bloodType||r.bloodType===bloodType)){data.push(r);}}
+    var csv='Date,Hospital,Patient,Blood Type,Units,Urgency,Status,Phone,Notes\n';
+    for(var i=0;i<data.length;i++){var r=data[i];csv+=r.date+','+r.hospital+','+r.patient+','+r.bloodType+','+r.units+','+r.urgency+','+r.status+','+r.phone+','+(r.notes||'')+'\n';}
+  }else{
+    for(var i=0;i<bloodTypes.length;i++){var bt=bloodTypes[i];data.push({bloodType:bt,units:inventory[bt]||0});}
+    var csv='Blood Type,Available Units,Status\n';
+    for(var i=0;i<data.length;i++){var r=data[i];var status=r.units>5?'Good':r.units>0?'Low':'Out of Stock';csv+=r.bloodType+','+r.units+','+status+'\n';}
+  }
+  var blob=new Blob([csv],{type:'text/csv'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='Blood-Bank-'+type+'-'+from+'-to-'+to+'.csv';
+  a.click();
+}
+
+init();
+</script>
+</body>
+</html>
